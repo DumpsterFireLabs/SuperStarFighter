@@ -319,8 +319,7 @@ func _physics_process(delta: float) -> void:
 		_drain_match_coordinator()
 		_log_overtime_if_needed()
 		if match_coordinator.is_finished():
-			match_coordinator = null
-			_broadcast_lobby_state()
+			_release_finished_match()
 	var coordination_done_usec := Time.get_ticks_usec()
 	var tick := world.server_tick
 	replication.set_transport_congested_peers(session.congested_peers())
@@ -376,7 +375,7 @@ func _admit_hello(sender_id: int, protocol_version: int, display_name: String, p
 	var occupied := lobby.human_count()
 	if lobby.match_active:
 		# Held seats stay taken, so a newcomer cannot lock out a returning pilot.
-		occupied = lobby.players.size() + _held_seat_count()
+		occupied += _held_seat_count()
 	# A returning pilot's own seat, held or still attached to their old
 	# connection, is theirs to take.
 	var stale_peer_id := reconnects.peer_holding_token(reconnect_token)
@@ -667,8 +666,13 @@ func _apply_command_outcome(sender_id: int, outcome: LobbyCommandOutcome) -> voi
 	if outcome.drain_coordinator:
 		_drain_match_coordinator()
 	if outcome.release_finished_match and match_coordinator != null and match_coordinator.is_finished():
-		match_coordinator = null
-		_broadcast_lobby_state()
+		_release_finished_match()
+
+
+func _release_finished_match() -> void:
+	_remove_npc_entities(match_coordinator.surplus_npc_ids)
+	match_coordinator = null
+	_broadcast_lobby_state()
 
 
 func _eject_peer(leader_id: int, target_peer_id: int, lobby_result: Dictionary) -> void:
@@ -1383,7 +1387,12 @@ func complete_admission(sender_id: int, display_name: String, reconnect_token: S
 		session.reject_connection(sender_id, result.reason)
 		return
 	session.complete_handshake(sender_id)
-	_remove_npc_entities(result.get("removed_npc_ids", []) as Array)
+	var removed_npc_ids := result.get("removed_npc_ids", []) as Array
+	if match_coordinator != null:
+		# An NPC that makes room mid-match leaves it the way a pilot does.
+		for npc_id: int in removed_npc_ids:
+			match_coordinator.disconnect_peer(npc_id)
+	_remove_npc_entities(removed_npc_ids)
 	var player := result.player as PlayerMatchState
 	world.add_peer(sender_id)
 	world.input_timeouts[sender_id] = GameConstants.INPUT_STALE_SECONDS

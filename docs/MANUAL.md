@@ -317,7 +317,7 @@ Flags drop where their carrier dies and can be recovered. An untouched dropped f
 
 ### NPC fill
 
-Enabling NPCs fills all open configured seats immediately. Each waiting NPC appears in the roster and can be configured before launch. The leader may set every NPC together with the bulk dropdown, then override individual rows as needed. If a human joins a full waiting lobby, that human replaces one NPC rather than being rejected. Disabling NPCs removes all waiting NPCs.
+Enabling NPCs fills all open configured seats immediately. Each waiting NPC appears in the roster and can be configured before launch. The leader may set every NPC together with the bulk dropdown, then override individual rows as needed. If a human joins a full waiting lobby, that human replaces one NPC rather than being rejected. NPCs do not block a match in progress either: a late human watches it and takes an NPC's seat in the next lobby. Only when all 32 places are in use does one NPC leave the match to make room. Disabling NPCs removes all waiting NPCs.
 
 NPC difficulty changes behavior, not stats:
 
@@ -686,7 +686,7 @@ If your connection drops during a match, the server holds your seat for **90 sec
 - **What others see.** With three or more participants (NPCs count), play continues without you. If your departure would end the match—a 1v1, or your team's last pilot—a Death Match or Team Death Match heat in progress goes to the remaining side (a King of the Hill or Capture the Flag heat simply waits) and the match pauses with "Waiting for *name* to reconnect." The host cannot resume it. If you are not back within 90 seconds, the remaining side wins by forfeit.
 - **Leaving on purpose gives up the seat.** Returning to the main menu (pilot menu or F2) or closing the game tells the server you left, and a 1v1 ends immediately by forfeit. Players who are kicked, banned, or removed by the server do not keep a seat either.
 - **Same game session only.** The rejoin code lives in the running game, so reconnect without restarting it. After a relaunch, or once that match has ended, you join like anyone else: as a spectator during a match, or as a lobby player.
-- **Held seats count toward the player limit,** so a full server stays full until the seat is reclaimed or released.
+- **Held seats count toward the player limit** along with connected players, so a server full of humans stays full until the seat is reclaimed or released. NPCs do not count against someone joining a match in progress.
 
 Other rules:
 

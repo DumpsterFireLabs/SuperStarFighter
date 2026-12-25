@@ -14,6 +14,7 @@ static func run(context: TestContext) -> void:
 	_validate_team_death_match_scoring(context)
 	_validate_multi_team_death_match_scoring(context)
 	_validate_team_forfeit(context)
+	_validate_results_survive_departures(context)
 
 
 static func _validate_entry_and_timers(context: TestContext) -> void:
@@ -244,6 +245,41 @@ static func _validate_multi_team_death_match_scoring(context: TestContext) -> vo
 	machine.advance_time(machine.state_deadline_tick)
 	context.expect_equal(machine.state, MatchStateMachine.State.MATCH_RESULT, "multi-team scoring completes the configured match")
 	context.expect_equal(machine.match_winner_team, 1, "multi-team match result preserves the winning team")
+
+
+static func _validate_results_survive_departures(context: TestContext) -> void:
+	for leaver_id: int in [1, 2]:
+		var machine := _create_started_machine(2, 1)
+		var active_tick := _complete_draft_and_enter_heat(machine, 0)
+		machine.finish_heat(1, active_tick)
+		active_tick = _advance_heat_result_to_active(machine)
+		machine.finish_heat(1, active_tick)
+		machine.advance_time(machine.state_deadline_tick)
+		var scores := machine.score_snapshot()
+		var transitions := machine.event_history.size()
+		machine.disconnect_player(leaver_id, machine.state_entered_tick + 1)
+		context.expect_equal(machine.match_winner, 1, "pilot %d leaving the results screen keeps the winner" % leaver_id)
+		context.expect_equal(machine.score_snapshot(), scores, "pilot %d leaving the results screen keeps the scores" % leaver_id)
+		context.expect_equal(machine.event_history.size(), transitions, "pilot %d leaving the results screen sends no second result" % leaver_id)
+		context.expect_false(machine.can_extend_match(), "one remaining competitor cannot extend the match")
+		machine.disconnect_player(3 - leaver_id, machine.state_entered_tick + 2)
+		context.expect_equal(machine.state, MatchStateMachine.State.LOBBY, "the last pilot leaving the results screen empties the lobby")
+	var config := MatchConfig.new()
+	config.game_mode = GameModeRules.Mode.TEAM_DEATH_MATCH
+	config.rounds_to_win = 1
+	var team_machine := MatchStateMachine.new(config, CardCatalog.create_default())
+	for peer_id in range(1, 5):
+		team_machine.add_player(peer_id, "TeamPilot%d" % peer_id, peer_id).team_id = 1 if peer_id % 2 == 1 else 2
+	team_machine.start_match(0)
+	var team_tick := _complete_draft_and_enter_heat(team_machine, 0)
+	team_machine.eliminate_players([2, 4], team_tick)
+	team_tick = _advance_heat_result_to_active(team_machine)
+	team_machine.eliminate_players([2, 4], team_tick)
+	team_machine.advance_time(team_machine.state_deadline_tick)
+	team_machine.disconnect_player(1, team_machine.state_entered_tick + 1)
+	team_machine.disconnect_player(3, team_machine.state_entered_tick + 2)
+	context.expect_equal(team_machine.state, MatchStateMachine.State.MATCH_RESULT, "results stay open after the winning team leaves")
+	context.expect_equal(team_machine.match_winner_team, 1, "the winning team keeps its win after leaving")
 
 
 static func _create_started_machine(player_count: int, rounds_to_win: int) -> MatchStateMachine:

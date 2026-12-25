@@ -270,6 +270,8 @@ func resolve_departures(at_tick: int) -> void:
 	var remaining := participant_ids()
 	if remaining.is_empty():
 		_return_to_lobby(at_tick)
+	elif state == State.MATCH_RESULT:
+		return # The match is over; leaving the results screen changes nothing.
 	elif GameModeRules.is_team_mode(config.game_mode) and _participant_team_ids().size() == 1:
 		_award_team_forfeit(_participant_team_ids()[0], at_tick)
 	elif remaining.size() == 1:

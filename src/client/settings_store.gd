@@ -2,6 +2,9 @@ extends RefCounted
 
 ## Shared persistence boundary for all client preferences.
 const PATH: String = "user://super_star_fighter_settings.cfg"
+## Where preference owners read and save unless given a path. Only the unit test
+## runner changes it, so a test run cannot touch the developer's own settings.
+static var active_path: String = PATH
 
 
 ## Bump when a stored key is renamed or changes meaning, and add the upgrade
@@ -11,7 +14,7 @@ const META_SECTION: String = "meta"
 const SCHEMA_KEY: String = "schema"
 
 
-static func update(changes: Callable, path: String = PATH) -> Error:
+static func update(changes: Callable, path: String = active_path) -> Error:
 	var config := ConfigFile.new()
 	var error := load_into(config, path)
 	if error not in [OK, ERR_FILE_NOT_FOUND]:
@@ -27,7 +30,7 @@ static func update(changes: Callable, path: String = PATH) -> Error:
 
 ## Loads a settings file and upgrades it to SCHEMA_VERSION in memory. Every
 ## preference owner reads through here so a migration runs in one place.
-static func load_into(config: ConfigFile, path: String = PATH) -> Error:
+static func load_into(config: ConfigFile, path: String = active_path) -> Error:
 	var error := config.load(path)
 	if error == OK:
 		migrate(config)
