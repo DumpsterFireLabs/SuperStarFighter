@@ -122,6 +122,7 @@ Every run clears all of `user://test-scratch` when it starts and ends (`tests/su
 - The engine pin, `ENGINE_VERSION`, `project.godot`, current documentation, and the engine licence notices (now 104 components).
 - **Alt+Enter:** 4.8 adds its own Alt+Enter fullscreen shortcut. Combined with the game's, one press toggled twice and did nothing. The engine's shortcut is now off, and a unit test guards the setting.
 - **Bootstrap:** both bootstrap tools cached Godot's checksum list without a version in the name, so anyone with 4.7.2 installed would have failed verification after the upgrade. The cached name now includes the version.
+- **macOS engine:** 4.8 replaces the universal Mac editor download with separate Apple Silicon and Intel ones, so the bootstrap now picks by processor. It also replaces an older `Godot.app`, whose path is the same in every release.
 - Two image import files gained the parameters 4.8 adds.
 
 ### Results on 4.8

@@ -80,6 +80,11 @@ def extract(archive, destination):
                     os.chmod(destination / member.filename, mode)
 
 
+def engine_version(godot):
+    result = subprocess.run([str(godot), "--headless", "--version"], capture_output=True, text=True, timeout=120)
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def bootstrap(force=False, templates=True):
     """Download, verify and unpack the pinned editor (and, by default, export templates).
 
@@ -92,7 +97,9 @@ def bootstrap(force=False, templates=True):
         verify_checksum(download(name, force), sums)
     if force and GODOT_ROOT.exists():
         shutil.rmtree(GODOT_ROOT)
-    if not godot.is_file():
+    if not godot.is_file() or not engine_version(godot).startswith(TEMPLATE_VERSION):
+        # Godot.app has the same path in every release, so an upgrade finds the old one here.
+        shutil.rmtree(GODOT_ROOT / "Godot.app", ignore_errors=True)
         extract(DOWNLOADS / archive_name, GODOT_ROOT)
         godot.chmod(godot.stat().st_mode | 0o111)
     (GODOT_ROOT / "_sc_").touch()
@@ -108,10 +115,10 @@ def bootstrap(force=False, templates=True):
     missing = [name for name in REQUIRED_TEMPLATES if not (TEMPLATES / name).is_file()] if templates else []
     if missing:
         raise GateError(f"Export templates are missing after extraction: {', '.join(missing)}")
-    version = subprocess.run([str(godot), "--headless", "--version"], capture_output=True, text=True, timeout=120)
-    if version.returncode != 0 or not version.stdout.strip().startswith(GODOT_RELEASE):
-        raise GateError(f"Unexpected Godot version output: {version.stdout.strip()}")
-    print(f"Godot {version.stdout.strip()}{' and export templates are' if templates else ' is'} ready in {GODOT_ROOT}.")
+    version = engine_version(godot)
+    if not version.startswith(TEMPLATE_VERSION):
+        raise GateError(f"Unexpected Godot version output: {version}")
+    print(f"Godot {version}{' and export templates are' if templates else ' is'} ready in {GODOT_ROOT}.")
     return godot
 
 

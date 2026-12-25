@@ -48,8 +48,8 @@ def engine_layout(root=GODOT_ROOT):
     if system == "Linux" and arch in ("x86_64", "arm64"):
         name = f"Godot_v{GODOT_VERSION}_linux.{arch}"
         return f"{name}.zip", root / name
-    if system == "Darwin":
-        return f"Godot_v{GODOT_VERSION}_macos.universal.zip", root / "Godot.app/Contents/MacOS/Godot"
+    if system == "Darwin" and arch in ("x86_64", "arm64"):
+        return f"Godot_v{GODOT_VERSION}_macos.{arch}.zip", root / "Godot.app/Contents/MacOS/Godot"
     raise GateError(f"Unsupported build host: {system} {arch}")
 
 
