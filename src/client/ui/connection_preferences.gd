@@ -14,7 +14,7 @@ var _pending_password: String = ""
 var _pending_remember: bool = false
 
 
-func _init(path: String = SettingsStore.PATH) -> void:
+func _init(path: String = SettingsStore.active_path) -> void:
 	settings_path = path
 
 

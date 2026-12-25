@@ -604,7 +604,7 @@ func _load_video_settings() -> void:
 	if DisplayServer.get_name() != "headless":
 		current_resolution = DisplayServer.window_get_size()
 	var config := ConfigFile.new()
-	if SettingsStore.load_into(config, SettingsStore.PATH) == OK:
+	if SettingsStore.load_into(config) == OK:
 		var configured_mode := int(config.get_value("video", "window_mode", WindowModeOption.WINDOWED))
 		if configured_mode >= WindowModeOption.WINDOWED and configured_mode <= WindowModeOption.EXCLUSIVE_FULLSCREEN:
 			current_window_mode = configured_mode
@@ -679,7 +679,7 @@ func _save_video_settings() -> Error:
 		config.set_value("video", "window_mode", current_window_mode)
 		config.set_value("video", "width", current_resolution.x)
 		config.set_value("video", "height", current_resolution.y)
-	, SettingsStore.PATH)
+	)
 
 
 

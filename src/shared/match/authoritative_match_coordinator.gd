@@ -23,6 +23,9 @@ var _emitted_history_count: int = 0
 var _events: Array[MatchEvent] = []
 var _private_offers: Array[Dictionary] = []
 var _finished: bool = false
+## NPCs the lobby dropped at the end of the match to seat its late spectators.
+## The owner of this coordinator removes their ships when it releases the match.
+var surplus_npc_ids: Array[int] = []
 var _next_draft_bye_peer_id: int = 0
 var _next_draft_bye_peer_ids: Array[int] = []
 var _map_rotation: Array[StringName] = []
@@ -564,7 +567,7 @@ func _handle_state_entry(new_state: int) -> void:
 			powerups.clear()
 			world.clear_projectiles()
 		MatchStateMachine.State.LOBBY:
-			lobby.return_to_lobby()
+			surplus_npc_ids = lobby.return_to_lobby()
 			world.clear_projectiles()
 			for peer_value in world.combatants.keys():
 				world.set_spectator(int(peer_value))

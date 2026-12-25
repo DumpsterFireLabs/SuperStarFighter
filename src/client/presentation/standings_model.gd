@@ -34,6 +34,37 @@ static func peer_ids(payload: Dictionary) -> Array[int]:
 	return result
 
 
+## A pilot who left is no longer in the lobby roster, but the match payload
+## still names everyone who was connected when it was sent.
+static func pilot_name(peer_id: int, lobby_state: Dictionary, payload: Dictionary) -> String:
+	for source: Dictionary in [lobby_state, payload]:
+		for player: Dictionary in source.get("players", []):
+			if int(player.get("peer_id", 0)) == peer_id:
+				return String(player.get("display_name", "Pilot"))
+	return "Pilot %d" % peer_id
+
+
+## Whether the match can still go on. The final payload is not sent again when a
+## competitor leaves the results screen, so recheck its answer for whoever is left.
+static func can_extend(payload: Dictionary, lobby_state: Dictionary) -> bool:
+	if not bool(payload.get("can_extend_match", true)):
+		return false
+	var connected: Dictionary = {}
+	for player: Dictionary in lobby_state.get("players", []):
+		connected[int(player.get("peer_id", 0))] = true
+	var competitor_ids := payload.get("participant_peer_ids", []) as Array
+	var remaining := competitor_ids.filter(func(peer_id: Variant) -> bool: return connected.has(int(peer_id)))
+	if remaining.size() == competitor_ids.size():
+		return true
+	if not GameModeRules.is_team_mode(int(payload.get("game_mode", GameModeRules.Mode.DEATH_MATCH))):
+		return remaining.size() >= GameConstants.MIN_PLAYERS
+	var assignments := payload.get("teams", {}) as Dictionary
+	var remaining_teams: Dictionary = {}
+	for peer_id: Variant in remaining:
+		remaining_teams[int(assignments.get(peer_id, assignments.get(str(peer_id), 0)))] = true
+	return remaining_teams.size() >= 2
+
+
 static func score(payload: Dictionary, peer_id: int) -> Dictionary:
 	var scores := payload.get("scores", {}) as Dictionary
 	return scores.get(peer_id, scores.get(str(peer_id), {})) as Dictionary

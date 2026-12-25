@@ -21,7 +21,7 @@ The existing cross-platform CI acceptance command runs the complete manifest aut
 
 ## Named-hardware CPU lane
 
-The checked-in reference is `tests/fixtures/performance/graphite-i7-10700k-windows.json`. It applies to the named Windows workstation with an Intel Core i7-10700K, 16 logical processors, and the exact Godot version recorded in the file. Close other heavy work and keep power/thermal settings consistent. Run CPU benchmarks sequentially, without concurrent tests or profiling.
+The checked-in reference is `tests/fixtures/performance/graphite-i7-10700k-windows.json`. It applies to the named Windows workstation with an Intel Core i7-10700K, 16 logical processors, and the exact Godot version recorded in the file. The current reference was recorded on Godot 4.7.2, so it cannot be compared with the pinned Godot 4.8 until a new reference is recorded and reviewed. Close other heavy work and keep power/thermal settings consistent. Run CPU benchmarks sequentially, without concurrent tests or profiling.
 
 ```powershell
 python tools/verify-architecture-matrix.py --hardware-label graphite-i7-10700k-windows --baseline tests/fixtures/performance/graphite-i7-10700k-windows.json

@@ -12,6 +12,17 @@ class CommandBridge extends NetworkBridge:
 		rejected += 1
 
 
+class AdmissionBridge extends NetworkBridge:
+	func _send_control_to_peer(_peer_id: int, _method: StringName, _arguments: Array) -> void:
+		pass
+
+	func _broadcast_to_admitted(_method: StringName, _arguments: Array, _excluded: Dictionary = {}) -> void:
+		pass
+
+	func _log(_level: String, _event: String, _fields: Dictionary = {}) -> void:
+		pass
+
+
 class RecordingBridge extends NetworkBridge:
 	var log_writes: Array[String] = []
 
@@ -132,6 +143,7 @@ static func run(context: TestContext) -> void:
 	_lobby_setting_requests(context)
 	_server_tick_metrics(context)
 	_reconnect_reservations(context)
+	_late_spectators_in_npc_matches(context)
 	_operator_commands(context)
 	_seat_keeping_departures(context)
 	_admission_queue(context)
@@ -852,6 +864,80 @@ static func _reconnect_reservations(context: TestContext) -> void:
 	context.expect_false(reservations.consume_replaced(9), "and only once")
 	context.expect_equal(reservations.take_token(7), token, "a departing peer gives up its token")
 	context.expect_equal(reservations.peer_holding_token(token), 0, "a given-up token matches nobody")
+
+
+static func _late_spectators_in_npc_matches(context: TestContext) -> void:
+	var small := _npc_match(8)
+	for index in 7:
+		small.complete_admission(10 + index, "Friend%d" % index)
+	context.expect_equal(small.lobby.human_count(), 8, "humans can watch a match whose seats NPCs filled")
+	context.expect_equal(small.lobby.npc_count(), 7, "watching a small match removes none of its NPCs")
+	context.expect_true((small.lobby.players[10] as PlayerMatchState).spectator and not (small.lobby.players[10] as PlayerMatchState).participant, "a late friend watches")
+	context.expect_equal(small.match_coordinator.machine.participant_ids().size(), 8, "a late friend does not change who competes")
+	context.expect_equal(small.lobby.admit(30, "TooMany").get("reason"), NetworkProtocol.REJECT_SERVER_FULL, "humans still cannot exceed the player limit")
+	var listing := LanDiscoveryProtocol.decode_response(LanDiscoveryProtocol.encode_response("nonce", small._session_status()))
+	context.expect_true(listing.ok and listing.human_count == 8 and listing.npc_count == 0, "the LAN listing stays valid with more pilots than seats")
+	small.match_coordinator.machine.state = MatchStateMachine.State.MATCH_RESULT
+	small._apply_command_outcome(2, Commands.request_return_to_lobby(small.match_coordinator, true))
+	context.expect_equal([small.lobby.players.size(), small.lobby.human_count(), small.lobby.participant_count()], [8, 8, 8], "late friends take NPC seats when the match returns to the lobby")
+	context.expect_equal(small.world.combatants.size(), 8, "NPCs that made way leave no ships behind")
+	small.free()
+
+	# A spectator left alone with the results leads the lobby and can close them.
+	var watched := _npc_match(2)
+	watched.complete_admission(10, "Friend")
+	watched.match_coordinator.machine.state = MatchStateMachine.State.MATCH_RESULT
+	watched.match_coordinator.disconnect_peer(int(watched.lobby.players.keys().filter(func(id: int) -> bool: return (watched.lobby.players[id] as PlayerMatchState).is_npc)[0]))
+	watched._on_session_peer_departed(2)
+	context.expect_true(watched.match_coordinator != null and watched.match_coordinator.state() == MatchStateMachine.State.MATCH_RESULT, "results stay open for the last spectator")
+	context.expect_equal(watched.lobby.leader_id, 10, "the last spectator leads the lobby")
+	context.expect_true(watched.can_control_results(10) and watched.match_coordinator.return_to_lobby(), "the last spectator can close the results")
+	watched.free()
+
+	# A held seat must stay claimable however many spectators arrive.
+	var held := _npc_match(4)
+	held.complete_admission(10, "Friend")
+	var returning := held.lobby.remove(2)
+	held.lobby.reserved_names = PackedStringArray([returning.display_name])
+	context.expect_true(held.lobby.admit(11, "Second").ok and held.lobby.admit(12, "Third").ok, "spectators join beside a held seat")
+	context.expect_equal(held.lobby.admit(13, "Fourth").get("reason"), NetworkProtocol.REJECT_SERVER_FULL, "a held seat counts as a human")
+	held.lobby.reserved_names = PackedStringArray()
+	context.expect_true(held.lobby.admit(14, "Host", returning).ok, "the dropped pilot returns to a match with spectators")
+	held.free()
+
+	# Clients reject a roster above MAX_PLAYERS, so there an NPC retires.
+	var crowded := _npc_match(GameConstants.MAX_PLAYERS, GameModeRules.Mode.TEAM_DEATH_MATCH)
+	crowded.complete_admission(10, "Friend")
+	context.expect_equal([crowded.lobby.players.size(), crowded.lobby.npc_count()], [32, 30], "a spectator takes an NPC's place in a full roster")
+	context.expect_equal([crowded.match_coordinator.machine.participant_ids().size(), crowded.world.combatants.size()], [31, 32], "the retired NPC leaves the match and the arena")
+	context.expect_equal(crowded.match_coordinator.state(), MatchStateMachine.State.DRAFT, "retiring an NPC does not interrupt the match")
+	context.expect_true(NetworkBridge._has_valid_authoritative_player_names(crowded._serialized_lobby_state(), true), "clients accept the crowded lobby roster")
+	context.expect_true(NetworkBridge._has_valid_authoritative_player_names(crowded.match_coordinator.current_state_payload(), true), "clients accept the crowded match roster")
+	for index in 40:
+		crowded.complete_admission(100 + index, "Crowd%d" % index)
+	var teams := {}
+	for peer_id in crowded.match_coordinator.machine.participant_ids():
+		teams[(crowded.match_coordinator.machine.players[peer_id] as PlayerMatchState).team_id] = true
+	context.expect_true(crowded.lobby.players.size() <= GameConstants.MAX_PLAYERS and teams.size() == 2, "a crowd of spectators cannot empty a team")
+	context.expect_equal(crowded.match_coordinator.state(), MatchStateMachine.State.DRAFT, "a crowd of spectators cannot end the match")
+	crowded.free()
+
+
+static func _npc_match(seats: int, mode: int = GameModeRules.Mode.DEATH_MATCH) -> AdmissionBridge:
+	var bridge := AdmissionBridge.new()
+	bridge.role = NetworkBridge.Role.SERVER
+	bridge.lobby = ServerLobby.new()
+	bridge.world = AuthoritativeWorld.new()
+	bridge.lobby.admit(2, "Host")
+	bridge.world.add_peer(2)
+	bridge.lobby.request_game_mode(2, mode)
+	bridge.lobby.request_player_limit(2, seats)
+	bridge._activate_added_npcs(bridge.lobby.request_npcs_enabled(2, true))
+	bridge.lobby.request_ready(2, true)
+	bridge.lobby.request_start(2)
+	bridge.match_coordinator = AuthoritativeMatchCoordinator.new(bridge.lobby, bridge.world, 77)
+	bridge.match_coordinator.start(0)
+	return bridge
 
 
 static func _operator_commands(context: TestContext) -> void:

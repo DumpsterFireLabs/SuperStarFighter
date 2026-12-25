@@ -1,6 +1,6 @@
 # Super Star Fighter — notes for coding agents
 
-Godot 4.7.2 (pinned), typed GDScript, server-authoritative multiplayer over WebSocket. The offline lab and client prediction run the same `AuthoritativeWorld` code as the server. [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) is the full contributor guide; this file is the short list of rules that break CI or compatibility when missed.
+Godot 4.8 (pinned), typed GDScript, server-authoritative multiplayer over WebSocket. The offline lab and client prediction run the same `AuthoritativeWorld` code as the server. [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) is the full contributor guide; this file is the short list of rules that break CI or compatibility when missed.
 
 ## Running tests
 
@@ -37,4 +37,4 @@ All from the repository root. See `docs/DEVELOPMENT.md` section 11 for the full 
 | Protocol codec | `verify-foundation.ps1`, `verify-network.ps1`, `verify-hardening.ps1`, `verify-match-loop.ps1`; consider a protocol bump |
 | Before handoff | `verify-foundation.ps1` |
 
-The open maintainability backlog is in [`docs/ARCHITECTURE-REVIEW-2026-11-09.md`](docs/ARCHITECTURE-REVIEW-2026-11-09.md).
+Open bugs, architecture items and feature ideas are in [`docs/ARCHITECTURE-REVIEW-2026-12-24.md`](docs/ARCHITECTURE-REVIEW-2026-12-24.md). The earlier maintainability backlog is in [`docs/ARCHITECTURE-REVIEW-2026-11-09.md`](docs/ARCHITECTURE-REVIEW-2026-11-09.md).

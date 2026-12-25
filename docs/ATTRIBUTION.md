@@ -13,7 +13,7 @@ Reviewed September 4, 2026. This inventory records available evidence; it does n
 
 ## Engine dependency
 
-The project pins official **Godot 4.7.2-stable** in `tools/common.ps1`; bootstrap validates release download SHA-512 checksums. `docs/THIRD_PARTY_NOTICES.txt` retains the Godot MIT notice. `docs/GODOT_COPYRIGHT.txt` contains engine and bundled component copyright/license records generated directly from that installed engine's `Engine.get_copyright_info()`, `get_license_info()` and `get_license_text()` APIs: 102 components and 19 named license texts. This is a conservative engine-source component inventory, which may include components not used by a particular platform template.
+The project pins official **Godot 4.8-stable** in `tools/engine.json`; bootstrap validates release download SHA-512 checksums. `docs/THIRD_PARTY_NOTICES.txt` retains the Godot MIT notice. `docs/GODOT_COPYRIGHT.txt` contains engine and bundled component copyright/license records generated directly from that installed engine's `Engine.get_copyright_info()`, `get_license_info()` and `get_license_text()` APIs: 104 components and 19 named license texts. This is a conservative engine-source component inventory, which may include components not used by a particular platform template.
 
 Regenerate after an engine upgrade:
 

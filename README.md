@@ -6,7 +6,7 @@ Super Star Fighter is a top-down multiplayer arena shooter for up to 32 pilots. 
 
 Play solo or in teams across Death Match, Team Death Match, King of the Hill, and Capture the Flag, with any mix of humans and NPCs over LAN, direct connect, or a dedicated server. Each round is a series of short heats. Win two heats to take the round, then pick your next card from a private five-card draw. The first pilot or team to reach the round target wins the match.
 
-Built with Godot 4.7.2 and GDScript. The server runs the simulation, so every player sees the same fight.
+Built with Godot 4.8 and GDScript. The server runs the simulation, so every player sees the same fight.
 
 ## The Loop
 
@@ -38,7 +38,7 @@ The repository includes a pinned, self-contained Godot setup. From PowerShell in
 .\tools\start-client.ps1
 ```
 
-`bootstrap.ps1` downloads Godot 4.7.2 and its Windows export templates into the ignored `.tools` directory, verifies the official SHA-512 checksums and executable signature, and installs nothing system-wide.
+`bootstrap.ps1` downloads Godot 4.8 and its Windows export templates into the ignored `.tools` directory, verifies the official SHA-512 checksums and executable signature, and installs nothing system-wide.
 
 In the game:
 
@@ -137,7 +137,7 @@ The macOS beta is not yet signed or notarized. If Gatekeeper reports that `Super
 `tools/build.py` performs the same bootstrap, project gate, exports, and package checks with only Python 3.11+ (standard library), on Windows, Linux x64/ARM64, or macOS. Every host cross-builds all seven packages:
 
 ```bash
-python3 tools/build.py bootstrap   # Godot 4.7.2 + export templates for this OS, SHA-512 verified, into .tools/
+python3 tools/build.py bootstrap   # Godot 4.8 + export templates for this OS, SHA-512 verified, into .tools/
 python3 tools/build.py build       # project gate, then every client and dedicated-server package
 ```
 

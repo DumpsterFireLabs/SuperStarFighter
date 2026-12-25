@@ -1,5 +1,6 @@
 extends Node
 
+const SettingsStore = preload("res://src/client/settings_store.gd")
 const UNIT_TEST_DIRECTORY := "res://tests/unit"
 const FOUNDATION_SUITE := "foundation"
 const TREE := 1
@@ -75,6 +76,9 @@ func _ready() -> void:
 	var filter := String(configuration.get("test_filter", ""))
 	_context.verbose = bool(configuration.get("verbose_tests", false))
 	TestContext.clear_scratch()
+	# Suites build whole clients, which save preferences as they are used.
+	var real_settings := _file_digest(SettingsStore.PATH)
+	SettingsStore.active_path = _context.scratch_path("settings.cfg")
 	if filter.is_empty():
 		_run_registration_guard()
 	else:
@@ -106,6 +110,7 @@ func _ready() -> void:
 	_context.begin_suite("")
 	if selected == 0:
 		_context.expect_true(false, "test filter %s matches at least one suite" % filter)
+	_context.expect_true(_file_digest(SettingsStore.PATH) == real_settings, "the run leaves the real settings file alone (close the game while testing)")
 	if configuration.get("force_test_failure", false):
 		_context.expect_true(false, "forced failure proves the nonzero exit path")
 	for line in timings:
@@ -115,6 +120,10 @@ func _ready() -> void:
 	print("TEST_SUMMARY passed=%d failed=%d" % [_context.passed, _context.failed])
 	print("SSF_MODE_READY=tests")
 	get_tree().quit(0 if _context.failed == 0 else 1)
+
+
+static func _file_digest(path: String) -> String:
+	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
 
 
 ## Fails for any unit suite that nothing runs, so a new test file cannot pass
