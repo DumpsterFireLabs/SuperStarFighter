@@ -249,6 +249,8 @@ func disconnect_player(peer_id: int, at_tick: int, hold_departure_result: bool =
 	if state == State.LOBBY or not was_participant:
 		players.erase(peer_id)
 		scores.remove_player(peer_id)
+		if state == State.MATCH_RESULT:
+			resolve_departures(at_tick)
 		return true
 	if hold_departure_result and departure_result_due():
 		if state == State.ACTIVE_HEAT:
@@ -267,11 +269,14 @@ func departure_result_due() -> bool:
 
 
 func resolve_departures(at_tick: int) -> void:
+	if state == State.MATCH_RESULT:
+		# The match is over: leaving changes nothing until nobody is left to read the results.
+		if not _has_connected_player():
+			_return_to_lobby(at_tick)
+		return
 	var remaining := participant_ids()
 	if remaining.is_empty():
 		_return_to_lobby(at_tick)
-	elif state == State.MATCH_RESULT:
-		return # The match is over; leaving the results screen changes nothing.
 	elif GameModeRules.is_team_mode(config.game_mode) and _participant_team_ids().size() == 1:
 		_award_team_forfeit(_participant_team_ids()[0], at_tick)
 	elif remaining.size() == 1:
@@ -305,6 +310,13 @@ func reconnect_player(previous_peer_id: int, peer_id: int) -> PlayerMatchState:
 	if _pending_round_winner == previous_peer_id: _pending_round_winner = peer_id
 	if _pending_match_winner == previous_peer_id: _pending_match_winner = peer_id
 	return player
+
+
+func _has_connected_player() -> bool:
+	for player: PlayerMatchState in players.values():
+		if player.connected:
+			return true
+	return false
 
 
 func participant_ids() -> Array[int]:

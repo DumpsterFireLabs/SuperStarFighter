@@ -883,6 +883,17 @@ static func _late_spectators_in_npc_matches(context: TestContext) -> void:
 	context.expect_equal(small.world.combatants.size(), 8, "NPCs that made way leave no ships behind")
 	small.free()
 
+	# A spectator left alone with the results leads the lobby and can close them.
+	var watched := _npc_match(2)
+	watched.complete_admission(10, "Friend")
+	watched.match_coordinator.machine.state = MatchStateMachine.State.MATCH_RESULT
+	watched.match_coordinator.disconnect_peer(int(watched.lobby.players.keys().filter(func(id: int) -> bool: return (watched.lobby.players[id] as PlayerMatchState).is_npc)[0]))
+	watched._on_session_peer_departed(2)
+	context.expect_true(watched.match_coordinator != null and watched.match_coordinator.state() == MatchStateMachine.State.MATCH_RESULT, "results stay open for the last spectator")
+	context.expect_equal(watched.lobby.leader_id, 10, "the last spectator leads the lobby")
+	context.expect_true(watched.can_control_results(10) and watched.match_coordinator.return_to_lobby(), "the last spectator can close the results")
+	watched.free()
+
 	# A held seat must stay claimable however many spectators arrive.
 	var held := _npc_match(4)
 	held.complete_admission(10, "Friend")

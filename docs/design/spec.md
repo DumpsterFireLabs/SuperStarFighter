@@ -168,7 +168,7 @@ State transitions are reliable server events containing the new state, server ti
 - The first player—or team in a team mode—to reach two heat wins gains one round win. All heat-win counters then reset to zero.
 - The first player—or team in a team mode—to reach `rounds_to_win` wins the initial match. During a five-round results extension, that score trigger is suspended until all five added rounds finish.
 - A participant disconnecting during `ACTIVE_HEAT` is eliminated before survivor resolution. Disconnecting during another match state removes the participant from subsequent spawns.
-- If only one participant remains in the match after removals, that participant wins by forfeit. If none remain, return immediately to an empty lobby. NPC participants remain present without network peers. Once `MATCH_RESULT` is reached the winner and scores are final: later departures change neither, and only an empty roster closes the results early.
+- If only one participant remains in the match after removals, that participant wins by forfeit. If none remain, return immediately to an empty lobby. NPC participants remain present without network peers. Once `MATCH_RESULT` is reached the winner and scores are final: later departures change neither. The results stay open while anyone, including a spectator, is connected.
 
 ### 4.5 NPC Difficulty Profiles
 

@@ -264,6 +264,22 @@ static func _validate_results_survive_departures(context: TestContext) -> void:
 		context.expect_false(machine.can_extend_match(), "one remaining competitor cannot extend the match")
 		machine.disconnect_player(3 - leaver_id, machine.state_entered_tick + 2)
 		context.expect_equal(machine.state, MatchStateMachine.State.LOBBY, "the last pilot leaving the results screen empties the lobby")
+	# Spectators read the results too, so the last competitor leaving does not close them.
+	var watched := _create_started_machine(2, 1)
+	var watched_tick := _complete_draft_and_enter_heat(watched, 0)
+	watched.add_player(3, "Watcher", 3)
+	watched.add_player(4, "SecondWatcher", 4)
+	watched.finish_heat(1, watched_tick)
+	watched_tick = _advance_heat_result_to_active(watched)
+	watched.finish_heat(1, watched_tick)
+	watched.advance_time(watched.state_deadline_tick)
+	var watched_scores := watched.scores.get_score(1).round_wins
+	for leaver_id: int in [2, 3, 1]:
+		watched.disconnect_player(leaver_id, watched.state_entered_tick + 1)
+		context.expect_equal(watched.state, MatchStateMachine.State.MATCH_RESULT, "results stay open for a spectator after pilot %d leaves" % leaver_id)
+	context.expect_equal([watched.match_winner, watched.scores.get_score(1).round_wins], [1, watched_scores], "a spectator still sees the winner and score after every competitor leaves")
+	watched.disconnect_player(4, watched.state_entered_tick + 2)
+	context.expect_equal(watched.state, MatchStateMachine.State.LOBBY, "the last spectator leaving closes the results")
 	var config := MatchConfig.new()
 	config.game_mode = GameModeRules.Mode.TEAM_DEATH_MATCH
 	config.rounds_to_win = 1

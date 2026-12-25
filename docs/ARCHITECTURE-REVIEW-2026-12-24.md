@@ -46,7 +46,7 @@ Clients reject a roster above 32, so in a full 32-pilot match a joining spectato
 
 `MatchStateMachine.resolve_departures` awarded a forfeit whenever one participant or team remained, even in `MATCH_RESULT`. In a finished 1v1, the winner leaving made the loser the winner. The loser leaving sent a duplicate result.
 
-**Fixed:** once results are shown, departures change neither the winner nor the scores. The client keeps showing the name of a winner who has left, and disables the rematch and extension buttons when too few competitors remain. A Beta 20 client on a fixed server shows "Pilot" and a number for a departed winner, and the server refuses a rematch that is no longer possible.
+**Fixed:** once results are shown, departures change neither the winner nor the scores. The results also stay open for spectators after every competitor has left. The client keeps showing the name of a winner who has left, and disables the rematch and extension buttons when too few competitors remain. A Beta 20 client on a fixed server shows "Pilot" and a number for a departed winner, and the server refuses a rematch that is no longer possible.
 
 ### A4. The unit suite overwrites the real settings file (fixed)
 
