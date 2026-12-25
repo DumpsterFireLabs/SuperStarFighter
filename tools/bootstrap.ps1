@@ -11,6 +11,8 @@ $templateStageRoot = Join-Path $SsfToolsRoot 'template-stage'
 $engineArchiveName = "Godot_v$($SsfGodotVersionTag)_win64.exe.zip"
 $templateArchiveName = "Godot_v$($SsfGodotVersionTag)_export_templates.tpz"
 $checksumName = 'SHA512-SUMS.txt'
+# Cached per version: every release publishes this file under the same name.
+$checksumCacheName = "SHA512-SUMS-$SsfGodotVersionTag.txt"
 $releaseRoot = "https://github.com/godotengine/godot/releases/download/$SsfGodotVersionTag"
 
 foreach ($path in @($SsfToolsRoot, $downloadRoot, $SsfGodotDataRoot)) {
@@ -22,10 +24,11 @@ foreach ($path in @($SsfToolsRoot, $downloadRoot, $SsfGodotDataRoot)) {
 function Get-ReleaseAsset {
     param(
         [Parameter(Mandatory = $true)]
-        [string]$Name
+        [string]$Name,
+        [string]$CacheName = $Name
     )
 
-    $destination = Join-Path $downloadRoot $Name
+    $destination = Join-Path $downloadRoot $CacheName
     if ($Force -or -not (Test-Path -LiteralPath $destination -PathType Leaf)) {
         Write-Host "Downloading $Name..."
         Invoke-WebRequest -Uri "$releaseRoot/$Name" -OutFile $destination
@@ -55,7 +58,7 @@ function Assert-ReleaseChecksum {
     Write-Host "Verified $fileName ($actual)."
 }
 
-$checksumPath = Get-ReleaseAsset -Name $checksumName
+$checksumPath = Get-ReleaseAsset -Name $checksumName -CacheName $checksumCacheName
 $engineArchivePath = Get-ReleaseAsset -Name $engineArchiveName
 $templateArchivePath = Get-ReleaseAsset -Name $templateArchiveName
 Assert-ReleaseChecksum -FilePath $engineArchivePath -ChecksumPath $checksumPath

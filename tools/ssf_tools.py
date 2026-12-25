@@ -17,9 +17,9 @@ LOGS = CACHE / "verification-logs"
 GODOT_ROOT = CACHE / "godot"
 
 _ENGINE = json.loads((ROOT / "tools" / "engine.json").read_text(encoding="utf-8"))
-GODOT_RELEASE = _ENGINE["godot"]                       # 4.7.2
-GODOT_VERSION = f"{GODOT_RELEASE}-{_ENGINE['status']}"  # 4.7.2-stable, the release tag
-TEMPLATE_VERSION = f"{GODOT_RELEASE}.{_ENGINE['status']}"  # 4.7.2.stable, the template folder
+GODOT_RELEASE = _ENGINE["godot"]                       # 4.8
+GODOT_VERSION = f"{GODOT_RELEASE}-{_ENGINE['status']}"  # 4.8-stable, the release tag
+TEMPLATE_VERSION = f"{GODOT_RELEASE}.{_ENGINE['status']}"  # 4.8.stable, the template folder
 
 # The one engine diagnostic every gate tolerates: Windows runners without a
 # readable certificate store print it on startup.

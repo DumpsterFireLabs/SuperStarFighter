@@ -1,6 +1,6 @@
 # Super Star Fighter — notes for coding agents
 
-Godot 4.7.2 (pinned), typed GDScript, server-authoritative multiplayer over WebSocket. The offline lab and client prediction run the same `AuthoritativeWorld` code as the server. [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) is the full contributor guide; this file is the short list of rules that break CI or compatibility when missed.
+Godot 4.8 (pinned), typed GDScript, server-authoritative multiplayer over WebSocket. The offline lab and client prediction run the same `AuthoritativeWorld` code as the server. [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) is the full contributor guide; this file is the short list of rules that break CI or compatibility when missed.
 
 ## Running tests
 

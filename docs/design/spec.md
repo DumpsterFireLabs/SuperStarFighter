@@ -1,7 +1,7 @@
 # Super Star Fighter — Vertical Slice Specification
 
 **Status:** Approved implementation baseline  
-**Engine:** Godot 4.7.2 Standard, GDScript  
+**Engine:** Godot 4.8 Standard, GDScript  
 **Primary platform:** Windows x64 client and Windows x64 headless server  
 **Related documents:** [Product plan](./plan.md) · [Implementation milestones](./milestones.md) · [Player/host manual](../MANUAL.md) · [Development guide](../DEVELOPMENT.md)
 
@@ -55,7 +55,7 @@ For more than two players, a round is not limited to three heats. Heats continue
 
 ### 3.1 Runtime Requirements
 
-- Use the non-.NET Godot 4.7.2 Standard build and typed GDScript.
+- Use the non-.NET Godot 4.8 Standard build and typed GDScript.
 - Run gameplay physics at 60 ticks per second.
 - Support persistent Windowed (default), desktop-native Borderless Fullscreen, and selected-resolution Exclusive Fullscreen modes with a minimum usable resolution of 1280×720 and a 1920×1080 virtual canvas. Settings provide sixteen 16:9, 16:10, 3:2, 21:9, and 32:9 choices from 1280×720 through 5120×2160, including 2880×1920 and 5120×1440 super-ultrawide, without changing authoritative gameplay. Use `canvas_items` with expand aspect so alternate aspect ratios expose additional world space without nonuniformly stretching ships, arena geometry, or UI.
 - Default to keyboard and mouse: WASD, mouse aim, left mouse fire, right mouse shield, number keys 1–5 for card choice, left-click UI interaction, hold Tab for the scoreboard, and Escape for the pilot menu. Provide a persistent, explicitly selectable controller/joystick profile with analog movement, independent analog aim, fire, shield, scoreboard, pilot-menu, diagnostic, spectator, and complete UI-navigation actions. Every action in both profiles is individually rebindable; controller stick deadzone is configurable; each profile has an independent restore-defaults action.

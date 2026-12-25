@@ -1,7 +1,7 @@
 # Super Star Fighter — Player and Host Manual
 
 **Applies to:** current Windows vertical slice  
-**Engine:** Godot 4.7.2  
+**Engine:** Godot 4.8  
 **Players:** 2–32 total human/NPC participants; one human may start when NPC fill is enabled
 
 This manual explains how to launch, host, join, play, troubleshoot, and run a good Super Star Fighter session. Exact implementation values live in the [authoritative specification](design/spec.md).
@@ -62,7 +62,7 @@ Open PowerShell in the repository root and run:
 .\tools\start-client.ps1
 ```
 
-The bootstrap process downloads the pinned Godot 4.7.2 engine and Windows export templates to `.tools/`. It validates official checksums and the Windows executable signature. The download is self-contained and ignored by Git.
+The bootstrap process downloads the pinned Godot 4.8 engine and Windows export templates to `.tools/`. It validates official checksums and the Windows executable signature. The download is self-contained and ignored by Git.
 
 On later launches, only run:
 

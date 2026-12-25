@@ -629,6 +629,7 @@ static func _validate_production_screens(context: TestContext, tree_parent: Node
 	client.settings_controller.current_window_mode = client.WindowModeOption.WINDOWED
 	client.settings_controller._update_resolution_control_state()
 	context.expect_false(client.settings_controller.resolution_control.disabled, "windowed mode restores explicit resolution selection")
+	context.expect_true(not bool(ProjectSettings.get_setting("display/window/size/enable_toggle_fullscreen_shortcut", true)), "the engine leaves Alt+Enter to the game, so one press cannot toggle fullscreen twice")
 	context.expect_equal(ProjectSettings.get_setting("display/window/stretch/aspect"), "expand", "ultrawide windows reveal space without nonuniform stretching")
 	context.expect_true(client.splash.screen != null, "animated splash screen exists")
 	context.expect_equal(client.splash.screen.find_child("StudioQuote", true, false).text, "“Now with 1000% more slop!”", "studio splash includes the requested quote")

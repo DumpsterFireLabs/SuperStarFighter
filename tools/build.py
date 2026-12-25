@@ -41,8 +41,8 @@ SERVERS = ("server-windows", "server-linux-x64", "server-linux-arm64")
 
 # ---------------------------------------------------------------- bootstrap
 
-def download(name, force):
-    destination = DOWNLOADS / name
+def download(name, force, cache_name=None):
+    destination = DOWNLOADS / (cache_name or name)
     if force or not destination.is_file():
         DOWNLOADS.mkdir(parents=True, exist_ok=True)
         print(f"Downloading {name}...", flush=True)
@@ -86,7 +86,8 @@ def bootstrap(force=False, templates=True):
     CI acceptance passes templates=False: it only runs the editor headless.
     """
     archive_name, godot = engine_layout()
-    sums = download("SHA512-SUMS.txt", force)
+    # Every release publishes this file under the same name, so cache it per version.
+    sums = download("SHA512-SUMS.txt", force, f"SHA512-SUMS-{GODOT_VERSION}.txt")
     for name in (archive_name, TEMPLATE_ARCHIVE) if templates else (archive_name,):
         verify_checksum(download(name, force), sums)
     if force and GODOT_ROOT.exists():

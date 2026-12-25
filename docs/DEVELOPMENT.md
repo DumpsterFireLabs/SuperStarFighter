@@ -42,7 +42,7 @@ Look here before searching the code for a value or a list.
 
 | Area | Baseline |
 | --- | --- |
-| Engine | Godot 4.7.2 Standard, non-.NET |
+| Engine | Godot 4.8 Standard, non-.NET |
 | Language | Typed GDScript |
 | Primary platform | Windows x64 |
 | Renderer | OpenGL compatibility |
@@ -63,7 +63,7 @@ From PowerShell in the repository root:
 .\tools\bootstrap.ps1
 ```
 
-The script downloads the official Godot 4.7.2 Windows archive, export templates, and checksum manifest. It verifies SHA-512 hashes and the executable's Authenticode signature, then prepares a self-contained editor under `.tools/godot/`.
+The script downloads the official Godot 4.8 Windows archive, export templates, and checksum manifest. It verifies SHA-512 hashes and the executable's Authenticode signature, then prepares a self-contained editor under `.tools/godot/`.
 
 Nothing is installed system-wide. Generated engine files, imports, logs, reports, and builds are ignored by Git.
 
