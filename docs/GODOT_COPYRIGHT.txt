@@ -1,5 +1,5 @@
 Godot Engine and bundled third-party component notices
-Generated from Engine APIs in Godot 4.7.2-stable (official).
+Generated from Engine APIs in Godot 4.8-stable (official).
 Upstream: https://godotengine.org/license/
 
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
@@ -82,8 +82,8 @@ Copyright: 2020, Manuel Prandini; 2014-present, Godot Engine contributors; 2007-
 License: Expat
 
 COMPONENT: The Android Open Source Project
-Files: platform/android/java/editor/src/main/java/com/android/*, platform/android/java/lib/src/main/aidl/com/android/*, platform/android/java/lib/src/main/res/layout/status_bar_ongoing_event_progress_bar.xml, platform/android/java/lib/src/main/java/com/google/android/*
-Copyright: 2008-2016, The Android Open Source Project; 2002, Google, Inc.
+Files: platform/android/java/editor/src/main/java/com/android/*
+Copyright: 2016-2020, The Android Open Source Project
 License: Apache-2.0
 
 COMPONENT: ProcessPhoenix
@@ -94,6 +94,11 @@ License: Apache-2.0
 COMPONENT: Robert Penner's Easing Functions
 Files: scene/animation/easing_equations.h
 Copyright: 2001, Robert Penner; 2014-present, Godot Engine contributors; 2007-2014, Juan Linietsky, Ariel Manzur
+License: Expat
+
+COMPONENT: CozyCubeGames' trail and lines plugin
+Files: scene/3d/trail_3d.cpp, scene/3d/trail_3d.h
+Copyright: 2024, CozyCubeGames
 License: Expat
 
 COMPONENT: NVidia's FXAA 3.11, simplified by Simon Rodriguez
@@ -168,7 +173,7 @@ License: Expat
 
 COMPONENT: D3D12 Memory Allocator
 Files: thirdparty/d3d12ma/*
-Copyright: 2019-2022 Advanced Micro Devices, Inc.
+Copyright: 2019-2026, Advanced Micro Devices, Inc.
 License: Expat
 
 COMPONENT: DirectX Headers
@@ -198,7 +203,7 @@ License: Expat
 
 COMPONENT: etcpak
 Files: thirdparty/etcpak/*
-Copyright: 2013-2022, Bartosz Taudul
+Copyright: 2013-2026, Bartosz Taudul
 License: BSD-3-clause
 
 COMPONENT: DroidSans font
@@ -233,7 +238,7 @@ License: OFL-1.1
 
 COMPONENT: The FreeType Project
 Files: thirdparty/freetype/*
-Copyright: 1996-2025, David Turner, Robert Wilhelm, and Werner Lemberg.
+Copyright: 1996-2026, David Turner, Robert Wilhelm, and Werner Lemberg.
 License: FTL
 
 COMPONENT: GamepadMotionHelpers
@@ -268,7 +273,7 @@ License: HarfBuzz
 
 COMPONENT: International Components for Unicode
 Files: thirdparty/icu4c/*
-Copyright: 2016-2024, Unicode, Inc.
+Copyright: 1991-2026, Unicode, Inc.
 License: Unicode
 
 COMPONENT: libbacktrace
@@ -292,7 +297,7 @@ Copyright: 2002, Xiph.org Foundation
 License: BSD-3-clause
 
 Files: thirdparty/libvorbis/*
-Copyright: 2002-2015, Xiph.org Foundation
+Copyright: 2002-2020, Xiph.org Foundation
 License: BSD-3-clause
 
 COMPONENT: libpng
@@ -312,7 +317,7 @@ License: BSD-3-clause
 
 COMPONENT: Manifold
 Files: thirdparty/manifold/*
-Copyright: 2020-2025, The Manifold Authors
+Copyright: 2020-2026, The Manifold Authors
 License: Apache-2.0
 
 COMPONENT: Mbed TLS
@@ -348,7 +353,7 @@ License: Zlib
 COMPONENT: bcdec
 Files: thirdparty/misc/bcdec.h
 Copyright: 2022, Sergii Kudlai
-License: Expat
+License: Unlicense or Expat
 
 COMPONENT: Fast Filtering of Reflection Probes
 Files: thirdparty/misc/cubemap_coeffs.h
@@ -369,11 +374,6 @@ COMPONENT: libjingle
 Files: thirdparty/misc/ifaddrs-android.cc, thirdparty/misc/ifaddrs-android.h
 Copyright: 2012-2013, Google Inc.
 License: BSD-3-clause
-
-COMPONENT: Tangent Space Normal Maps implementation
-Files: thirdparty/misc/mikktspace.c, thirdparty/misc/mikktspace.h
-Copyright: 2011, Morten S. Mikkelsen
-License: Zlib
 
 COMPONENT: NVIDIA NVAPI (minimal excerpt)
 Files: thirdparty/misc/nvapi_minimal.h
@@ -430,15 +430,25 @@ Files: thirdparty/msdfgen/*
 Copyright: 2014-2025, Viktor Chlumsky
 License: Expat
 
+COMPONENT: OffsetAllocator
+Files: thirdparty/offset_allocator/*
+Copyright: 2023, Sebastian Aaltonen
+License: Expat
+
 COMPONENT: OpenXR Loader
 Files: thirdparty/openxr/*
-Copyright: 2020-2025, The Khronos Group Inc.
+Copyright: 2020-2026, The Khronos Group Inc.
 License: Apache-2.0
 
 COMPONENT: PCRE2
 Files: thirdparty/pcre2/*
-Copyright: 1997-2024, University of Cambridge; 2009-2024, Zoltan Herczeg
+Copyright: 1997-2007, University of Cambridge; 2007-2024, Philip Hazel; 2009-2024, Zoltan Herczeg
 License: BSD-3-clause
+
+COMPONENT: re-spirv
+Files: thirdparty/re-spirv/*
+Copyright: 2024, renderbag and contributors
+License: Expat
 
 COMPONENT: Recast
 Files: thirdparty/recastnavigation/*
@@ -452,7 +462,7 @@ License: Apache-2.0
 
 COMPONENT: SDL
 Files: thirdparty/sdl/*
-Copyright: 1997-2025, Sam Lantinga
+Copyright: 1997-2026, Sam Lantinga
 License: Zlib
 
 COMPONENT: hidapi
@@ -2007,39 +2017,45 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE.
 
 
 LICENSE: Unicode
-COPYRIGHT AND PERMISSION NOTICE (ICU 58 and later)
+UNICODE LICENSE V3
 
-Copyright (C) 1991-2020 Unicode, Inc. All rights reserved.
-Distributed under the Terms of Use in https://www.unicode.org/copyright.html.
+COPYRIGHT AND PERMISSION NOTICE
 
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Unicode data files and any associated documentation
-(the "Data Files") or Unicode software and any associated documentation
-(the "Software") to deal in the Data Files or Software
-without restriction, including without limitation the rights to use,
-copy, modify, merge, publish, distribute, and/or sell copies of
-the Data Files or Software, and to permit persons to whom the Data Files
-or Software are furnished to do so, provided that either
-(a) this copyright and permission notice appear with all copies
-of the Data Files or Software, or
-(b) this copyright and permission notice appear in associated
-Documentation.
+Copyright Â© 1991-2026 Unicode, Inc.
 
-THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
-WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT OF THIRD PARTY RIGHTS.
-IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
-NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
-DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
-DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
-TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
 
-Except as contained in this notice, the name of a copyright holder
-shall not be used in advertising or otherwise to promote the sale,
-use or other dealings in these Data Files or Software without prior
-written authorization of the copyright holder.
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
 
 
 LICENSE: Unlicense
@@ -2260,3 +2276,5 @@ OUT OF THE USE, REPRODUCTION, MODIFICATION AND/OR DISTRIBUTION OF THE
 NVIDIA SOFTWARE, HOWEVER CAUSED AND WHETHER UNDER THEORY OF CONTRACT,
 TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR OTHERWISE, EVEN IF
 NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+

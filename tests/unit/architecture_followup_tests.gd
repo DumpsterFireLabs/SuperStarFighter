@@ -214,6 +214,10 @@ static func _slow_logging(context: TestContext) -> void:
 
 
 static func _settings_sections(context: TestContext) -> void:
+	context.expect_true(SettingsStore.active_path.begins_with(TestContext.SCRATCH_DIRECTORY), "test runs keep their settings in the scratch folder")
+	var profiles := InputProfileManager.new()
+	context.expect_equal(profiles.settings_path, SettingsStore.active_path, "input bindings follow the active settings path")
+	profiles.free()
 	var path := context.scratch_path("architecture-settings.cfg")
 	context.expect_equal(SettingsStore.update(func(config: ConfigFile) -> void:
 		config.set_value("audio", "master", 37)

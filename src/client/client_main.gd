@@ -1144,11 +1144,7 @@ func _local_respawn_status_text() -> String:
 
 
 func _player_name(peer_id: int) -> String:
-	for player_value in bridge.latest_lobby_state.get("players", []):
-		var player := player_value as Dictionary
-		if int(player.get("peer_id", 0)) == peer_id:
-			return String(player.get("display_name", "Pilot"))
-	return "Pilot %d" % peer_id
+	return StandingsModel.pilot_name(peer_id, bridge.latest_lobby_state, latest_match_payload)
 
 
 func _player_team(peer_id: int) -> int:

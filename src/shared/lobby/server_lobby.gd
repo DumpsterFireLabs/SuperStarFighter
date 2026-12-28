@@ -56,8 +56,17 @@ func admit(peer_id: int, raw_name: String, returning: PlayerMatchState = null) -
 	if sanitized_name.is_empty():
 		return {"ok": false, "reason": NetworkProtocol.REJECT_INVALID_NAME}
 	var removed_npc_ids: Array[int] = []
-	if players.size() >= player_limit:
-		if match_active or npc_count() == 0:
+	if match_active:
+		if not _has_human_seat():
+			return {"ok": false, "reason": NetworkProtocol.REJECT_SERVER_FULL}
+		if not _has_roster_room():
+			var retired_npc_id := _npc_to_retire()
+			if retired_npc_id == 0:
+				return {"ok": false, "reason": NetworkProtocol.REJECT_SERVER_FULL}
+			players.erase(retired_npc_id)
+			removed_npc_ids.append(retired_npc_id)
+	elif players.size() >= player_limit:
+		if npc_count() == 0:
 			return {"ok": false, "reason": NetworkProtocol.REJECT_SERVER_FULL}
 		var waiting_npcs := npc_peer_ids()
 		var replaced_npc_id: int = waiting_npcs.back()
@@ -78,7 +87,7 @@ func admit(peer_id: int, raw_name: String, returning: PlayerMatchState = null) -
 
 
 func _readmit(peer_id: int, returning: PlayerMatchState) -> Dictionary:
-	if players.size() >= player_limit:
+	if not _has_human_seat() or not _has_roster_room():
 		return {"ok": false, "reason": NetworkProtocol.REJECT_SERVER_FULL}
 	var player := PlayerMatchState.new(peer_id, _make_unique_name(returning.display_name), returning.join_sequence)
 	player.ship_color = returning.ship_color
@@ -93,6 +102,39 @@ func _readmit(peer_id: int, returning: PlayerMatchState) -> Dictionary:
 		leader_id = peer_id
 	_revision_changed()
 	return {"ok": true, "player": player, "removed_npc_ids": []}
+
+
+## NPCs never keep a human out of a running match: a late human only watches,
+## so the limit counts humans and the seats held for dropped pilots.
+func _has_human_seat() -> bool:
+	return human_count() + reserved_names.size() < player_limit
+
+
+## Spectators can take the roster past player_limit, but clients reject one
+## larger than MAX_PLAYERS.
+func _has_roster_room() -> bool:
+	return players.size() + reserved_names.size() < GameConstants.MAX_PLAYERS
+
+
+## The NPC that leaves a running match when the roster has no room for another
+## spectator: the newest on the largest team. Returns 0 when losing any NPC
+## would leave a team empty or a single competitor.
+func _npc_to_retire() -> int:
+	if participant_count() <= GameConstants.MIN_PLAYERS:
+		return 0
+	var team_sizes: Dictionary = {}
+	for player_value in players.values():
+		var player := player_value as PlayerMatchState
+		if player.participant:
+			team_sizes[player.team_id] = int(team_sizes.get(player.team_id, 0)) + 1
+	var selected_id := 0
+	var selected_size := 1
+	for peer_id in npc_peer_ids():
+		var team_size := int(team_sizes.get((players[peer_id] as PlayerMatchState).team_id, 0))
+		if team_size > 1 and team_size >= selected_size:
+			selected_id = peer_id
+			selected_size = team_size
+	return selected_id
 
 
 func remove(peer_id: int) -> PlayerMatchState:
@@ -447,8 +489,11 @@ func request_eject(sender_id: int, target_peer_id: int) -> Dictionary:
 	return {"ok": true, "removed_player": removed, "added_npcs": added_npcs}
 
 
-func return_to_lobby() -> void:
+## Everyone connected takes a seat in the next match. Returns the NPCs that made
+## way for late spectators.
+func return_to_lobby() -> Array[int]:
 	match_active = false
+	var removed_npc_ids := _trim_npcs_to_limit()
 	for player_value in players.values():
 		var player := player_value as PlayerMatchState
 		player.participant = true
@@ -457,6 +502,7 @@ func return_to_lobby() -> void:
 		player.reset_match()
 	_assign_teams()
 	_revision_changed()
+	return removed_npc_ids
 
 
 func participant_count() -> int:
@@ -746,6 +792,9 @@ func _fill_npc_seats() -> Array[PlayerMatchState]:
 
 
 func _assign_teams() -> void:
+	# The match keeps the teams it started with, so a fresh rematch does too.
+	if match_active:
+		return
 	var ordered: Array = players.values()
 	ordered.sort_custom(func(left: PlayerMatchState, right: PlayerMatchState) -> bool: return left.join_sequence < right.join_sequence)
 	var team_count := GameModeRules.team_count_for_mode(config.game_mode, config.team_count)

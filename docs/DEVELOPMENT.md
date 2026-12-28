@@ -42,7 +42,7 @@ Look here before searching the code for a value or a list.
 
 | Area | Baseline |
 | --- | --- |
-| Engine | Godot 4.7.2 Standard, non-.NET |
+| Engine | Godot 4.8 Standard, non-.NET |
 | Language | Typed GDScript |
 | Primary platform | Windows x64 |
 | Renderer | OpenGL compatibility |
@@ -63,7 +63,7 @@ From PowerShell in the repository root:
 .\tools\bootstrap.ps1
 ```
 
-The script downloads the official Godot 4.7.2 Windows archive, export templates, and checksum manifest. It verifies SHA-512 hashes and the executable's Authenticode signature, then prepares a self-contained editor under `.tools/godot/`.
+The script downloads the official Godot 4.8 Windows archive, export templates, and checksum manifest. It verifies SHA-512 hashes and the executable's Authenticode signature, then prepares a self-contained editor under `.tools/godot/`.
 
 Nothing is installed system-wide. Generated engine files, imports, logs, reports, and builds are ignored by Git.
 
@@ -371,7 +371,7 @@ CI (`.github/workflows/acceptance.yml`) runs the portable acceptance gates on Wi
 | `.\tools\verify-foundation.ps1` | Import, parse all scripts, startup modes, tests, forced-failure path, and project checks | Before commit/handoff |
 | `.\tools\verify-network.ps1` | Real TCP admission, packets, authority, rejection, spectator, shutdown | Protocol/network changes |
 | `.\tools\verify-match-loop.ps1` | Two deterministic complete matches, card pick, timeout, reset, rematch | Match flow, draft, rematch changes |
-| `.\tools\verify-npc-lobby.ps1` | Solo human, NPC fill/config, NPC draft/combat | Lobby/NPC changes |
+| `.\tools\verify-npc-lobby.ps1` | Solo human, NPC fill/config, NPC draft/combat, spectator joining the full match | Lobby/NPC changes |
 | `godot --headless --path . --script res://src/test/lobby_flow_verifier.gd` | Real-TCP presets, map pool, hazards, guest rejections, competitive view and fresh rematch | Lobby, preset or rematch changes |
 | `godot --headless --path . --script res://src/test/competitive_view_verifier.gd` | Six-resolution competitive-view resize, camera extent and aim centre | Competitive view or camera changes |
 | `.\tools\run-performance-benchmark.ps1 -Map core_arena` | Selectable-map 32-Insane-NPC/1,024-projectile churn and 512-mine/512-projectile spatial-query cases, percentile timings and collision profiles | Combat, projectile, mine, NPC, or networking hot-path changes |
@@ -486,7 +486,7 @@ Every tester-facing rebuild must increment the displayed game/build version and 
 
 Connection preferences own appearance serialization, endpoint normalization and pending password persistence in `connection_preferences.gd`. The settings path is injectable; tests use isolated files. Admission commits a pending preference, while cancellation/reset discards it. Writes preserve unrelated settings sections and refuse to overwrite a file that could not be read. The connection controller owns modal dismissal and connection-screen reset; the root coordinates gameplay navigation through `dismiss_modal()`, `reset_connection()` and `is_hosting()`. Capture and integration tools reach the actual controllers rather than root aliases.
 
-`src/client/settings_store.gd` owns the shared settings path and guarded read/modify/save operation. Preferences must preserve unrelated sections and return/report persistence failures through that boundary. Every save records `meta/schema` (`SettingsStore.SCHEMA_VERSION`), and every preference owner reads through `SettingsStore.load_into`, which runs `migrate()`. Bump the version and add an upgrade step there whenever a stored key is renamed or changes meaning.
+`src/client/settings_store.gd` owns the shared settings path and guarded read/modify/save operation. Preferences must preserve unrelated sections and return/report persistence failures through that boundary. Every save records `meta/schema` (`SettingsStore.SCHEMA_VERSION`), and every preference owner reads through `SettingsStore.load_into`, which runs `migrate()`. Bump the version and add an upgrade step there whenever a stored key is renamed or changes meaning. Owners take their default path from `SettingsStore.active_path`; the test runner points it at the scratch folder and fails if the real settings file changes during the run, so close the game while testing.
 
 ## Appendix B. Server runtime and lobby commands
 

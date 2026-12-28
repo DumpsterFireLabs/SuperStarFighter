@@ -11,7 +11,7 @@ $godot = Get-SsfGodotExecutable
 $logRoot = Join-Path $SsfToolsRoot 'npc-lobby-verification'
 Assert-SsfPathWithinTools -Path $logRoot
 New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
-$knownLogs = foreach ($name in @('server', 'solo')) {
+$knownLogs = foreach ($name in @('server', 'solo', 'friend')) {
     Join-Path $logRoot "$name.out.log"
     Join-Path $logRoot "$name.err.log"
     Join-Path $logRoot "$name.godot.log"
@@ -68,7 +68,7 @@ function Wait-SsfNpcCondition {
 try {
     $server = Start-SsfNpcProcess -Name 'server' -UserArguments @(
         '--server', '--password=test-lobby', "--port=$Port", '--max-players=32', '--rounds-to-win=1',
-        '--test-fast-match', '--test-match-seed=5150', '--test-server-duration=12'
+        '--test-fast-match', '--test-match-seed=5150', '--test-server-duration=15'
     )
     Start-Sleep -Milliseconds 600
     $solo = Start-SsfNpcProcess -Name 'solo' -UserArguments @(
@@ -89,12 +89,26 @@ try {
         )
     }
 
+    # Every seat is taken by an NPC, but a friend can still join to watch.
+    $friend = Start-SsfNpcProcess -Name 'friend' -UserArguments @(
+        '--bot-client=Friend', '--password=test-lobby', '--host=127.0.0.1', "--port=$Port"
+    )
+    Wait-SsfNpcCondition -Description 'a friend spectating the NPC-filled match' -Condition {
+        $friendText = Get-SsfNpcOutput -Name 'friend'
+        return (
+            $friendText.Contains('SSF_BOT_WELCOME') -and
+            $friendText.Contains('SSF_BOT_SNAPSHOT') -and
+            $friendText.Contains('players=5') -and
+            (Get-SsfNpcOutput -Name 'solo').Contains('players=5')
+        )
+    }
+
     $serverText = Get-SsfNpcOutput -Name 'server'
     $soloText = Get-SsfNpcOutput -Name 'solo'
     if (-not $serverText.Contains('"event":"match_event","event_type":"MATCH_START_ACCEPTED"')) {
         throw 'The solo force-start did not create an authoritative match.'
     }
-    $combined = $serverText + $soloText
+    $combined = $serverText + $soloText + (Get-SsfNpcOutput -Name 'friend')
     $unexpectedErrors = Get-SsfUnexpectedGodotErrors -Output $combined
     if ($unexpectedErrors) {
         throw "NPC lobby verification emitted unexpected Godot errors: $($unexpectedErrors -join ' | ')"
@@ -106,7 +120,7 @@ try {
     if (-not (Get-SsfNpcOutput -Name 'server').Contains('"event":"server_shutdown"')) {
         throw 'Clean transport shutdown was not logged.'
     }
-    Write-Host 'NPC lobby verification passed: leader limit, NPC fill, solo force-start, draft, snapshots, combat, and clean shutdown.'
+    Write-Host 'NPC lobby verification passed: leader limit, NPC fill, solo force-start, draft, snapshots, combat, late spectator, and clean shutdown.'
 }
 finally {
     foreach ($process in $processes) {

@@ -67,6 +67,7 @@ static func run(context: TestContext, parent: Node) -> void:
 	context.expect_true(Contributions.summary(payload, 2).contains("2 captures · 3 carrier stops · 15.0s carrying · 4 pickups"), "flag contribution text includes non-kill objective work")
 	context.expect_equal(Contributions.summary({"game_mode": GameModeRules.Mode.DEATH_MATCH}, 2), "", "death match omits irrelevant objective statistics")
 	_validate_rematch(context)
+	_validate_rematch_keeps_teams(context)
 	_validate_admin_leadership(context)
 	var client = (load("res://scenes/client/client_main.tscn") as PackedScene).instantiate()
 	parent.add_child(client)
@@ -82,6 +83,36 @@ static func run(context: TestContext, parent: Node) -> void:
 	context.expect_equal(client.network_world.local_peer_id, 2, "fresh rematch presentation reset keeps connected identity")
 	context.expect_equal(client.network_world.local_prediction.input_sequence, 50, "fresh rematch presentation reset preserves network input sequence")
 	client.free()
+
+
+static func _validate_rematch_keeps_teams(context: TestContext) -> void:
+	var bridge := NetworkBridge.new()
+	bridge.lobby = ServerLobby.new()
+	bridge.world = AuthoritativeWorld.new()
+	bridge.lobby.admit(2, "Pilot2")
+	bridge.lobby.request_game_mode(2, GameModeRules.Mode.TEAM_DEATH_MATCH)
+	for peer_id in [3, 4, 5]:
+		bridge.lobby.admit(peer_id, "Pilot%d" % peer_id)
+	for peer_id in [2, 3, 4, 5]:
+		bridge.lobby.request_ready(peer_id, true)
+		bridge.world.add_peer(peer_id)
+	context.expect_true(bridge.lobby.request_start(2).ok, "four pilots start an automatic two-team match")
+	bridge.match_coordinator = AuthoritativeMatchCoordinator.new(bridge.lobby, bridge.world, 913)
+	bridge.match_coordinator.start(0)
+	bridge.match_coordinator.disconnect_peer(3)
+	bridge.lobby.remove(3)
+	bridge.world.remove_peer(3)
+	bridge.lobby.admit(6, "Late")
+	context.expect_equal((bridge.lobby.players[6] as PlayerMatchState).team_id, 0, "a late spectator has no team")
+	bridge.match_coordinator.machine.state = MatchStateMachine.State.MATCH_RESULT
+	context.expect_true(bridge._prepare_fresh_rematch(2).ok, "three remaining pilots can start a fresh rematch")
+	var teams := {}
+	for peer_id in bridge.match_coordinator.machine.participant_ids():
+		teams[peer_id] = (bridge.match_coordinator.machine.players[peer_id] as PlayerMatchState).team_id
+	context.expect_equal(teams, {2: 1, 4: 1, 5: 2}, "a fresh rematch keeps every remaining pilot's team after a departure")
+	bridge.lobby.return_to_lobby()
+	context.expect_equal((bridge.lobby.players[6] as PlayerMatchState).team_id, 2, "automatic teams balance again once the match returns to the lobby")
+	bridge.free()
 
 
 static func _validate_rematch(context: TestContext) -> void:

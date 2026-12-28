@@ -21,7 +21,6 @@ enum FlightMode {
 	RELATIVE,
 }
 
-const SETTINGS_PATH: String = SettingsStore.PATH
 const SETTINGS_SECTION: String = "input"
 const KEYBOARD_SECTION: String = "input_keyboard_mouse"
 const CONTROLLER_SECTION: String = "input_controller"
@@ -101,7 +100,7 @@ const ACTION_LABELS: Dictionary = {
 var active_scheme: Scheme = Scheme.KEYBOARD_MOUSE
 var flight_mode: FlightMode = FlightMode.RELATIVE
 var controller_deadzone: float = DEFAULT_CONTROLLER_DEADZONE
-var settings_path: String = SETTINGS_PATH
+var settings_path: String = SettingsStore.active_path
 var keyboard_bindings: Dictionary = {}
 var controller_bindings: Dictionary = {}
 var controller_prompt_dismissed: bool = false

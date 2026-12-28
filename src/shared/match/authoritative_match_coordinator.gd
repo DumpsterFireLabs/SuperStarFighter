@@ -23,6 +23,9 @@ var _emitted_history_count: int = 0
 var _events: Array[MatchEvent] = []
 var _private_offers: Array[Dictionary] = []
 var _finished: bool = false
+## NPCs the lobby dropped at the end of the match to seat its late spectators.
+## The owner of this coordinator removes their ships when it releases the match.
+var surplus_npc_ids: Array[int] = []
 var _next_draft_bye_peer_id: int = 0
 var _next_draft_bye_peer_ids: Array[int] = []
 var _map_rotation: Array[StringName] = []
@@ -564,7 +567,7 @@ func _handle_state_entry(new_state: int) -> void:
 			powerups.clear()
 			world.clear_projectiles()
 		MatchStateMachine.State.LOBBY:
-			lobby.return_to_lobby()
+			surplus_npc_ids = lobby.return_to_lobby()
 			world.clear_projectiles()
 			for peer_value in world.combatants.keys():
 				world.set_spectator(int(peer_value))
@@ -969,13 +972,21 @@ func _state_payload() -> Dictionary:
 	}
 
 
+## At the results screen, send the same competitors to every viewer, even
+## after a pilot leaves and a spectator takes their name or roster slot.
+func _include_in_match_roster(player: PlayerMatchState) -> bool:
+	if machine.state == MatchStateMachine.State.MATCH_RESULT:
+		return machine.scores.get_score(player.peer_id) != null
+	return player.connected
+
+
 func _public_players() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var peer_ids := machine.players.keys()
 	peer_ids.sort()
 	for peer_value in peer_ids:
 		var player := machine.players[peer_value] as PlayerMatchState
-		if player.connected:
+		if _include_in_match_roster(player):
 			result.append({
 				"peer_id": player.peer_id,
 				"display_name": player.display_name,
@@ -989,7 +1000,7 @@ func _public_builds() -> Dictionary:
 	var builds: Dictionary = {}
 	for player_value in machine.players.values():
 		var player := player_value as PlayerMatchState
-		if player.connected:
+		if _include_in_match_roster(player):
 			builds[player.peer_id] = player.effective_card_stacks()
 	return builds
 

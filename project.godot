@@ -13,7 +13,7 @@ config/name="Super Star Fighter"
 config/version="0.1.0-beta.20"
 run/main_scene="res://scenes/bootstrap/bootstrap.tscn"
 run/flush_stdout_on_print.dedicated_server=true
-config/features=PackedStringArray("4.7")
+config/features=PackedStringArray("4.8")
 
 [debug]
 
@@ -28,6 +28,7 @@ window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/size/resizable=true
+window/size/enable_toggle_fullscreen_shortcut=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

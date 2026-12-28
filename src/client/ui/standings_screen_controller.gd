@@ -366,7 +366,7 @@ func update_results_screen() -> void:
 	var is_admin := _admin_access.is_valid() and bool(_admin_access.call())
 	var can_control := is_leader or is_admin
 	var action_requested := _extend_match_requested or _return_to_lobby_requested or _rematch_requested
-	var can_extend := bool(latest_match_payload.get("can_extend_match", true))
+	var can_extend := StandingsModelScript.can_extend(latest_match_payload, _lobby_state)
 	results_rematch_button.disabled = not can_control or not can_extend or action_requested
 	results_rematch_button.text = "STARTING FRESH REMATCH…" if _rematch_requested else "FRESH REMATCH · SAME RULES"
 	results_rematch_button.tooltip_text = "The lobby leader or an admin starts a new match with the same rules and teams. Every build, score and objective total resets."
@@ -607,10 +607,7 @@ func _panel_style(accent: Color, opacity: float) -> StyleBoxFlat:
 
 
 func _player_name(peer_id: int) -> String:
-	for player in _lobby_state.get("players", []):
-		if int(player.get("peer_id", 0)) == peer_id:
-			return String(player.get("display_name", "Pilot"))
-	return "Pilot %d" % peer_id
+	return StandingsModelScript.pilot_name(peer_id, _lobby_state, latest_match_payload)
 
 
 ## Pilot name with the team on its own line, so neither is truncated to fit the other.

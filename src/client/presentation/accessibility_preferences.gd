@@ -15,7 +15,7 @@ const DEFAULTS: Dictionary = {
 }
 
 var values: Dictionary = DEFAULTS.duplicate()
-var settings_path: String = SettingsStore.PATH
+var settings_path: String = SettingsStore.active_path
 
 
 func load_settings() -> void:

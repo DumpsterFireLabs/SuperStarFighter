@@ -36,6 +36,8 @@ static func encode_response(nonce: String, server_state: Dictionary) -> PackedBy
 	var server_name := String(server_state.get("server_name", "Super Star Fighter Server")).strip_edges().left(MAX_SERVER_NAME_LENGTH)
 	if not _is_safe_text(server_name):
 		server_name = "Super Star Fighter Server"
+	var human_count := int(server_state.get("human_count", 0))
+	var player_limit := int(server_state.get("player_limit", GameConstants.DEFAULT_MAX_PLAYERS))
 	return JSON.stringify({
 		"magic": RESPONSE_MAGIC,
 		"nonce": nonce.left(MAX_NONCE_LENGTH),
@@ -43,9 +45,11 @@ static func encode_response(nonce: String, server_state: Dictionary) -> PackedBy
 		"protocol_version": int(server_state.get("protocol_version", GameConstants.PROTOCOL_VERSION)),
 		"server_name": server_name,
 		"game_port": int(server_state.get("game_port", GameConstants.DEFAULT_PORT)),
-		"human_count": int(server_state.get("human_count", 0)),
-		"npc_count": int(server_state.get("npc_count", 0)),
-		"player_limit": int(server_state.get("player_limit", GameConstants.DEFAULT_MAX_PLAYERS)),
+		"human_count": human_count,
+		# Late spectators can outnumber the free seats, and clients drop a reply
+		# above the limit, so the NPCs that will make way are left out.
+		"npc_count": mini(int(server_state.get("npc_count", 0)), maxi(player_limit - human_count, 0)),
+		"player_limit": player_limit,
 		"match_active": bool(server_state.get("match_active", false)),
 		"password_required": bool(server_state.get("password_required", true)),
 	}).to_utf8_buffer()

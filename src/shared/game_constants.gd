@@ -5,7 +5,7 @@ const GAME_NAME: String = "Super Star Fighter"
 # The release version lives in project.godot, generated from release.json.
 static var GAME_VERSION: String = ProjectSettings.get_setting("application/config/version")
 static var RELEASE_LABEL: String = "BETA " + GAME_VERSION.get_slice("-beta.", 1)
-const ENGINE_VERSION: String = "4.7.2"
+const ENGINE_VERSION: String = "4.8"
 const PROTOCOL_VERSION: int = 53
 const SHIELD_PRESS_RETENTION_TICKS: int = 15
 const INPUT_STALE_SECONDS: float = 0.5

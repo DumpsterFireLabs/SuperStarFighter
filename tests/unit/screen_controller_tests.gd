@@ -81,6 +81,7 @@ static func run(context: TestContext, parent: Node) -> void:
 	client.standings_controller.update_results_screen()
 	context.expect_false(client.standings_controller._rematch_requested, "result action rejection clears controller pending state")
 	context.expect_true(client.standings_controller.results_action_note.text.contains("Only the current leader"), "result rejection remains visible in the results surface")
+	_validate_departed_winner(context, client)
 	client.match_state.update_fields({"state_name": "ACTIVE_HEAT"})
 	client.network_world.set_network_active(true)
 	client.standings_controller._scoreboard_rows_dirty = true
@@ -214,7 +215,7 @@ static func _independent_controllers(context: TestContext, parent: Node) -> void
 	standings.update_results_screen()
 	context.expect_equal(events.observations, 1, "unchanged standings frames do not copy match state again")
 	context.expect_equal(standings._player_team(2), 2, "standings resolves string-keyed match teams before lobby teams")
-	bridge.session.latest_lobby_state = {"leader_id": 3, "players": []}
+	bridge.session.latest_lobby_state = {"leader_id": 3, "players": [{"peer_id": 2, "display_name": "Renamed"}, {"peer_id": 3, "display_name": "Guest"}]}
 	payload.scores[2].round_wins = 9
 	context.expect_equal(standings._player_name(2), "Host", "standings rows share a stable roster observation")
 	context.expect_equal(standings._result_score(2).round_wins, 3, "standings holds a detached nested match observation")
@@ -234,7 +235,7 @@ static func _independent_controllers(context: TestContext, parent: Node) -> void
 	admin_rights.unlocked = false
 	standings.update_results_screen()
 	context.expect_true(standings.results_extend_button.disabled and standings.results_return_button.disabled, "locking admin removes final-results controls from a guest")
-	bridge.session.latest_lobby_state = {"leader_id": 2, "players": []}
+	bridge.session.latest_lobby_state = {"leader_id": 2, "players": [{"peer_id": 2, "display_name": "Host"}]}
 	standings.invalidate_context()
 	standings.update_results_screen()
 	standings._on_results_rematch_pressed()
@@ -251,3 +252,28 @@ static func _heading_count(canvas: Node, text: String) -> int:
 		if (label as Label).text == text:
 			count += 1
 	return count
+
+
+static func _validate_departed_winner(context: TestContext, client: Node) -> void:
+	var results: Node = client.standings_controller
+	var pilots: Array = [{"peer_id": 2, "display_name": "Ace", "participant": true, "team_id": 1}, {"peer_id": 3, "display_name": "Rival", "participant": true, "team_id": 2}]
+	var watcher := {"peer_id": 4, "display_name": "Watcher", "participant": false}
+	results.latest_match_payload = {"state_name": "MATCH_RESULT", "match_winner": 2, "participant_peer_ids": [2, 3], "scores": {}, "players": pilots, "can_extend_match": true}
+	results._context_dirty = false
+	results._lobby_state = {"leader_id": 3, "players": pilots + [watcher]}
+	var previous_peer: int = client.bridge.local_peer_id
+	client.bridge.session.local_peer_id = 3
+	results.update_results_screen()
+	context.expect_false(results.results_rematch_button.disabled, "two competitors on the results screen can rematch")
+	results._lobby_state = {"leader_id": 3, "players": [pilots[1], watcher]}
+	results._results_rows_dirty = false
+	results.update_results_screen()
+	context.expect_true(results.results_winner_label.text.contains("ACE"), "the winner is still named after leaving the results screen")
+	context.expect_true(results.results_rematch_button.disabled and results.results_extend_button.disabled, "a spectator does not stand in for the competitor who left")
+	context.expect_false(results.results_return_button.disabled, "the remaining leader can still exit to the lobby")
+	var team_payload := {"can_extend_match": true, "game_mode": GameModeRules.Mode.TEAM_DEATH_MATCH, "participant_peer_ids": [2, 3, 5], "teams": {2: 1, 3: 2, 5: 1}}
+	context.expect_true(StandingsModel.can_extend(team_payload, {"players": pilots}), "two teams can keep playing")
+	context.expect_false(StandingsModel.can_extend(team_payload, {"players": [pilots[0], {"peer_id": 5}]}), "one remaining team cannot keep playing")
+	context.expect_equal(StandingsModel.pilot_name(9, {}, {}), "Pilot 9", "an unknown pilot keeps the fallback name")
+	client.bridge.session.local_peer_id = previous_peer
+	results.invalidate_context()

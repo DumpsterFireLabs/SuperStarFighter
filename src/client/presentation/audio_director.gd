@@ -10,7 +10,6 @@ const MixPolicy = preload("res://src/client/presentation/audio_mix_policy.gd")
 const MUSIC_DIRECTORY: String = "res://assets/audio/music"
 const GAMEPLAY_MUSIC_DIRECTORY: String = "res://assets/audio/music/gameplay"
 const SFX_DIRECTORY: String = "res://assets/audio/sfx"
-const SETTINGS_PATH: String = SettingsStore.PATH
 const MUSIC_BUS: StringName = &"Music"
 const SFX_BUS: StringName = &"SFX"
 const MENU_CROSSFADE_SECONDS: float = 3.0
@@ -626,7 +625,7 @@ func _set_bus_percent(bus_name: StringName, percent: float, mute_bus: bool) -> v
 
 func _load_settings() -> void:
 	var config := ConfigFile.new()
-	if SettingsStore.load_into(config, SETTINGS_PATH) != OK:
+	if SettingsStore.load_into(config) != OK:
 		return
 	master_volume_percent = clampf(float(config.get_value("audio", "master", master_volume_percent)), 0.0, 100.0)
 	music_volume_percent = clampf(float(config.get_value("audio", "music", music_volume_percent)), 0.0, 100.0)
@@ -640,7 +639,7 @@ func _save_settings() -> Error:
 		config.set_value("audio", "music", music_volume_percent)
 		config.set_value("audio", "sfx", sfx_volume_percent)
 		config.set_value("audio", "muted", muted)
-	, SETTINGS_PATH)
+	)
 
 
 
