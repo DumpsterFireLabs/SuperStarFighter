@@ -134,7 +134,7 @@ State transitions are reliable server events containing the new state, server ti
 - NPCs never become lobby leader. While the match is inactive, a joining human replaces one waiting NPC when all configured seats are occupied. Disabling NPC fill removes all waiting NPCs; lowering the participant limit removes enough waiting NPCs to meet the new limit and cannot reduce the limit below the connected human count.
 - Display names are trimmed, must contain 1–16 visible Unicode characters, reject controls, unsafe direction/formatting characters, nonstandard spaces, private-use characters, and mark-only text, and are made visually unique by appending bounded `#2`, `#3`, and later suffixes. International text and well-formed emoji sequences remain supported.
 - A client joining during `DRAFT` or any later match state becomes a spectator until the server returns to `LOBBY`. NPC participants never keep a spectator out: only connected humans and held reconnect seats count toward the limit, so an NPC-filled match accepts spectators above its participant count. The whole roster still cannot exceed 32. When it is full, a joining spectator retires one NPC from the match, the newest on the largest team, unless that would leave a team empty or a single competitor.
-- Final standings remain open until the lobby leader sends the authoritative return-to-lobby request. Other players see that they are waiting for the leader.
+- Final standings rank only the pilots who competed. A spectator joining after the match sees the same names, builds and scores, including those of pilots who have left. Final standings remain open until the lobby leader sends the authoritative return-to-lobby request. Other players see that they are waiting for the leader.
 - When a match returns to the lobby, connected spectators become normal participants, replacing waiting NPCs where the limit requires it, and all builds and scores are cleared.
 
 ### 4.3 Draft Rules
@@ -168,7 +168,7 @@ State transitions are reliable server events containing the new state, server ti
 - The first player—or team in a team mode—to reach two heat wins gains one round win. All heat-win counters then reset to zero.
 - The first player—or team in a team mode—to reach `rounds_to_win` wins the initial match. During a five-round results extension, that score trigger is suspended until all five added rounds finish.
 - A participant disconnecting during `ACTIVE_HEAT` is eliminated before survivor resolution. Disconnecting during another match state removes the participant from subsequent spawns.
-- If only one participant remains in the match after removals, that participant wins by forfeit. If none remain, return immediately to an empty lobby. NPC participants remain present without network peers. Once `MATCH_RESULT` is reached the winner and scores are final: later departures change neither. The results stay open while anyone, including a spectator, is connected.
+- If only one participant remains in the match after removals, that participant wins by forfeit. If none remain, return immediately to an empty lobby. NPC participants remain present without network peers. Once `MATCH_RESULT` is reached, later departures change neither the winner nor the scores. Results stay open for connected humans, including spectators. When only NPCs remain and no reconnect seats are held, the server returns to the lobby.
 
 ### 4.5 NPC Difficulty Profiles
 

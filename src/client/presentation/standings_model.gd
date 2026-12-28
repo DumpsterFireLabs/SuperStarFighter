@@ -34,8 +34,8 @@ static func peer_ids(payload: Dictionary) -> Array[int]:
 	return result
 
 
-## A pilot who left is no longer in the lobby roster, but the match payload
-## still names everyone who was connected when it was sent.
+## A pilot who left is no longer in the lobby roster. The final match
+## payload keeps their identity alongside their score.
 static func pilot_name(peer_id: int, lobby_state: Dictionary, payload: Dictionary) -> String:
 	for source: Dictionary in [lobby_state, payload]:
 		for player: Dictionary in source.get("players", []):

@@ -972,13 +972,21 @@ func _state_payload() -> Dictionary:
 	}
 
 
+## At the results screen, send the same competitors to every viewer, even
+## after a pilot leaves and a spectator takes their name or roster slot.
+func _include_in_match_roster(player: PlayerMatchState) -> bool:
+	if machine.state == MatchStateMachine.State.MATCH_RESULT:
+		return machine.scores.get_score(player.peer_id) != null
+	return player.connected
+
+
 func _public_players() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var peer_ids := machine.players.keys()
 	peer_ids.sort()
 	for peer_value in peer_ids:
 		var player := machine.players[peer_value] as PlayerMatchState
-		if player.connected:
+		if _include_in_match_roster(player):
 			result.append({
 				"peer_id": player.peer_id,
 				"display_name": player.display_name,
@@ -992,7 +1000,7 @@ func _public_builds() -> Dictionary:
 	var builds: Dictionary = {}
 	for player_value in machine.players.values():
 		var player := player_value as PlayerMatchState
-		if player.connected:
+		if _include_in_match_roster(player):
 			builds[player.peer_id] = player.effective_card_stacks()
 	return builds
 

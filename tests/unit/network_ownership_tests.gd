@@ -894,6 +894,19 @@ static func _late_spectators_in_npc_matches(context: TestContext) -> void:
 	context.expect_true(watched.can_control_results(10) and watched.match_coordinator.return_to_lobby(), "the last spectator can close the results")
 	watched.free()
 
+	# NPCs cannot close the results screen on an empty dedicated server.
+	var empty := _npc_match(2)
+	empty.complete_admission(10, "Friend")
+	empty._on_session_peer_departed(2, false)
+	context.expect_true(empty.match_coordinator != null and empty.match_coordinator.state() == MatchStateMachine.State.MATCH_RESULT, "a spectator can still read an NPC's forfeit win")
+	empty.session.forget_admission(10)
+	empty._on_session_peer_departed(10, false)
+	empty._physics_process(1.0 / 60.0)
+	context.expect_true(empty.match_coordinator == null and not empty.lobby.match_active, "an NPC alone cannot hold the server on final results")
+	empty.complete_admission(11, "Next")
+	context.expect_true((empty.lobby.players[11] as PlayerMatchState).participant, "the next human joins the waiting lobby")
+	empty.free()
+
 	# A held seat must stay claimable however many spectators arrive.
 	var held := _npc_match(4)
 	held.complete_admission(10, "Friend")
@@ -913,6 +926,7 @@ static func _late_spectators_in_npc_matches(context: TestContext) -> void:
 	context.expect_equal(crowded.match_coordinator.state(), MatchStateMachine.State.DRAFT, "retiring an NPC does not interrupt the match")
 	context.expect_true(NetworkBridge._has_valid_authoritative_player_names(crowded._serialized_lobby_state(), true), "clients accept the crowded lobby roster")
 	context.expect_true(NetworkBridge._has_valid_authoritative_player_names(crowded.match_coordinator.current_state_payload(), true), "clients accept the crowded match roster")
+	context.expect_equal(crowded.match_coordinator.machine.score_snapshot().size(), GameConstants.MAX_PLAYERS, "a spectator replacing an NPC adds no extra standings row")
 	for index in 40:
 		crowded.complete_admission(100 + index, "Crowd%d" % index)
 	var teams := {}
@@ -920,12 +934,18 @@ static func _late_spectators_in_npc_matches(context: TestContext) -> void:
 		teams[(crowded.match_coordinator.machine.players[peer_id] as PlayerMatchState).team_id] = true
 	context.expect_true(crowded.lobby.players.size() <= GameConstants.MAX_PLAYERS and teams.size() == 2, "a crowd of spectators cannot empty a team")
 	context.expect_equal(crowded.match_coordinator.state(), MatchStateMachine.State.DRAFT, "a crowd of spectators cannot end the match")
+	crowded.match_coordinator.machine.state = MatchStateMachine.State.MATCH_RESULT
+	var results := crowded.match_coordinator.current_state_payload()
+	context.expect_true(NetworkBridge._has_valid_authoritative_player_names(results, true), "the final roster fits the client limit even after NPC retirements")
+	context.expect_equal(results.scores.size(), GameConstants.MAX_PLAYERS, "the original competitors retain every place in the results")
+	context.expect_true(crowded._prepare_fresh_rematch(2).ok, "two remaining teams can rematch in a crowded lobby")
+	context.expect_equal(crowded.match_coordinator.machine.score_snapshot().size(), crowded.lobby.participant_count(), "a fresh rematch leaves spectators out of the standings")
 	crowded.free()
 
 
 static func _npc_match(seats: int, mode: int = GameModeRules.Mode.DEATH_MATCH) -> AdmissionBridge:
 	var bridge := AdmissionBridge.new()
-	bridge.role = NetworkBridge.Role.SERVER
+	bridge.session.role = NetworkBridge.Role.SERVER
 	bridge.lobby = ServerLobby.new()
 	bridge.world = AuthoritativeWorld.new()
 	bridge.lobby.admit(2, "Host")

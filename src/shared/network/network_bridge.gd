@@ -316,6 +316,10 @@ func _physics_process(delta: float) -> void:
 	var simulation_done_usec := Time.get_ticks_usec()
 	if match_coordinator != null:
 		match_coordinator.step(delta)
+		# NPCs can finish a match on their own, but cannot dismiss the results.
+		# Keep the screen available to spectators and pilots with a held seat.
+		if match_coordinator.state() == MatchStateMachine.State.MATCH_RESULT and lobby.human_count() == 0 and _held_seat_count() == 0:
+			match_coordinator.return_to_lobby()
 		_drain_match_coordinator()
 		_log_overtime_if_needed()
 		if match_coordinator.is_finished():

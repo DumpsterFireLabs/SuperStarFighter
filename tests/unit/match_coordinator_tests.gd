@@ -8,6 +8,7 @@ static func run(context: TestContext) -> void:
 	_validate_incremental_draft(context)
 	_validate_global_pause(context)
 	_validate_complete_match_and_rematch(context)
+	_validate_late_results(context)
 	_validate_elimination_attribution_payload(context)
 	_validate_match_extension(context)
 	_validate_last_survivor_resolution(context)
@@ -204,6 +205,31 @@ static func _validate_complete_match_and_rematch(context: TestContext) -> void:
 	for player_value in second.machine.players.values():
 		var player := player_value as PlayerMatchState
 		context.expect_equal(player.card_stacks.size(), 1, "draft timeout auto-selects for second match")
+
+
+static func _validate_late_results(context: TestContext) -> void:
+	var fixture := _active_heat_fixture([10, 11], 77)
+	var coordinator := fixture.coordinator as AuthoritativeMatchCoordinator
+	var world := fixture.world as AuthoritativeWorld
+	var lobby := coordinator.lobby
+	_finish_heat(world, coordinator, 10)
+	_advance_until_state(world, coordinator, MatchStateMachine.State.ACTIVE_HEAT)
+	_finish_heat(world, coordinator, 10)
+	_advance_until_state(world, coordinator, MatchStateMachine.State.MATCH_RESULT)
+	var final := coordinator.current_state_payload()
+	coordinator.disconnect_peer(10)
+	lobby.remove(10)
+	world.remove_peer(10)
+	# The lobby can reuse a departed name. The standings still belong to the original pilot.
+	var watcher := lobby.admit(12, "Pilot10")
+	world.add_peer(12)
+	coordinator.add_late_spectator(watcher.player)
+	var late := coordinator.current_state_payload()
+	context.expect_equal(late.players, final.players, "late arrivals see the original competitors' names")
+	context.expect_equal(late.builds, final.builds, "late arrivals see the departed winner's final build")
+	context.expect_equal(late.scores, final.scores, "late spectators never become ranked competitors")
+	context.expect_true(NetworkBridge._has_valid_authoritative_player_names(late, true), "reusing a name leaves the results roster valid")
+	context.expect_false(late.can_extend_match, "a late spectator cannot replace a departed opponent for a rematch")
 
 
 static func _validate_match_extension(context: TestContext) -> void:

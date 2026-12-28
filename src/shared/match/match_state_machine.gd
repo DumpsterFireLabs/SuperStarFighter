@@ -54,7 +54,6 @@ func add_player(peer_id: int, display_name: String, join_sequence: int) -> Playe
 	player.participant = state == State.LOBBY
 	player.spectator = true
 	players[peer_id] = player
-	player.score = scores.register_player(peer_id, player.score)
 	return player
 
 
@@ -64,10 +63,12 @@ func start_match(at_tick: int) -> bool:
 	var active_ids := participant_ids()
 	if active_ids.size() < GameConstants.MIN_PLAYERS:
 		return false
+	# Only pilots who start the match are ranked. A fresh rematch can already
+	# have spectators in the lobby when this machine is constructed.
 	for peer_id in active_ids:
 		var player := players[peer_id] as PlayerMatchState
 		player.reset_match()
-		player.participant = true
+		player.score = scores.register_player(peer_id, player.score)
 	players = _sorted_player_dictionary(players)
 	scores.reset_match()
 	_ensure_team_score_entries()
@@ -357,10 +358,11 @@ func score_snapshot() -> Dictionary:
 	var result := scores.snapshot()
 	if not GameModeRules.is_team_mode(config.game_mode):
 		return result
-	for peer_id in participant_ids():
+	# Departed teammates retain their share of the team's score.
+	for peer_id: int in result:
 		var player := players[peer_id] as PlayerMatchState
 		var team_score := team_scores.get_score(player.team_id)
-		if team_score == null or not result.has(peer_id):
+		if team_score == null:
 			continue
 		var player_score := result[peer_id] as Dictionary
 		player_score.heat_wins = team_score.heat_wins

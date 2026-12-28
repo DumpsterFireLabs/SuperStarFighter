@@ -292,10 +292,12 @@ static func _validate_results_survive_departures(context: TestContext) -> void:
 	team_tick = _advance_heat_result_to_active(team_machine)
 	team_machine.eliminate_players([2, 4], team_tick)
 	team_machine.advance_time(team_machine.state_deadline_tick)
+	var team_scores := team_machine.score_snapshot()
 	team_machine.disconnect_player(1, team_machine.state_entered_tick + 1)
 	team_machine.disconnect_player(3, team_machine.state_entered_tick + 2)
 	context.expect_equal(team_machine.state, MatchStateMachine.State.MATCH_RESULT, "results stay open after the winning team leaves")
 	context.expect_equal(team_machine.match_winner_team, 1, "the winning team keeps its win after leaving")
+	context.expect_equal(team_machine.score_snapshot(), team_scores, "departed teammates keep their final round wins")
 
 
 static func _create_started_machine(player_count: int, rounds_to_win: int) -> MatchStateMachine:
